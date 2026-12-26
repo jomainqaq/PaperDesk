@@ -1,0 +1,43 @@
+# Local packaging, generated fixtures and development caches
+/Build/
+/dist/
+*.zip
+*.xpi
+*.app/
+*.dmg
+*.pkg
+.DS_Store
+node_modules/
+.swiftpm/
+.build/
+DerivedData/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.local
+.env
+.env.*
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+.vscode/
+.idea/
+
+# Reading data and user settings must never be committed
+*.pdf
+*.sqlite*
+*.db
+*.db-*
+chat.json
+reading.json
+paper.txt
+archive-*.json
+config.toml
+auth.json
+.codex/
+
+# Local review bundles
+/review/

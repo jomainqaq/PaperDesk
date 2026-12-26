@@ -1,0 +1,19 @@
+{
+  "addons": {
+    "reader@paperdesk.local": {
+      "updates": [
+        {
+          "version": "0.1.1",
+          "update_link": "https://github.com/jomainqaq/PaperDesk/releases/download/v0.1.3/PaperDesk.xpi",
+          "update_hash": "sha256:71adaac790bddbf3122f9d6564906c46c25629cb06b28bfbf7bec317af72c36a",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "7.0",
+              "strict_max_version": "10.*"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

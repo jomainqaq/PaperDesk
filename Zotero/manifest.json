@@ -1,0 +1,17 @@
+{
+  "manifest_version": 2,
+  "name": "PaperDesk 精读",
+  "version": "0.1.1",
+  "description": "在 PDF 工具栏或划选菜单中打开 PaperDesk，保留当前页和选段。",
+  "author": "PaperDesk",
+  "homepage_url": "https://github.com/jomainqaq/PaperDesk",
+  "icons": {"48":"icon.png","96":"icon.png"},
+  "applications": {
+    "zotero": {
+      "id": "reader@paperdesk.local",
+      "update_url": "https://raw.githubusercontent.com/jomainqaq/PaperDesk/main/updates.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "10.*"
+    }
+  }
+}

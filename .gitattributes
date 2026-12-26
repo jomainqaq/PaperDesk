@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.png binary
+*.woff2 binary
+Web/orca/** linguist-vendored
+Renderer/transcript.js -text linguist-generated whitespace=-blank-at-eol
+Renderer/katex.min.css -text linguist-generated
+Renderer/THIRD_PARTY_NOTICES.txt linguist-generated
