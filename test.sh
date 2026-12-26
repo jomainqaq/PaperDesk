@@ -21,7 +21,7 @@ cmp dist/PaperDesk.xpi dist/PaperDesk.app/Contents/Resources/PaperDesk.xpi
 
 swiftc "${args[@]}" Sources/SelectionLayout.swift Tests/Placement.swift -o Build/test-placement
 Build/test-placement
-code=(Sources/{Agent,Models,Paper,Reader,Chat,ModelControls,MainView,Store,SelectionLayout,Transcript}.swift)
+code=(Sources/{Agent,Models,Paper,Reader,Chat,ComposerInput,ModelControls,MainView,Store,SelectionLayout,Transcript}.swift)
 run_test(){
     local target="$1"
     shift

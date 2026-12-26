@@ -73,7 +73,6 @@ struct Composer:View{
     @ObservedObject var chat:Conversation
     @ObservedObject var lib:Library
     @ObservedObject var p:Paper
-    @FocusState var focus:Bool
     private var empty:Bool {clean(chat.history.draft).isEmpty}
     func send(){if !empty && !chat.busy{chat.send(lib.context,p)}}
     var body:some View{
@@ -88,11 +87,15 @@ struct Composer:View{
             if let u=chat.attachment{
                 HStack{Image(systemName:"photo");Text(u.lastPathComponent).font(.caption);Spacer();Icon("xmark","移除附件"){chat.attachment=nil}}
             }
-            TextField("问 Codex，或输入任务…",text:$chat.history.draft,axis:.vertical)
-                .font(.system(size:15)).textFieldStyle(.plain).lineLimit(2...8).focused($focus)
-                .onKeyPress(.return, phases: .down){k in if k.modifiers.contains(.shift){return .ignored};send();return .handled}
+            ComposerInput(text:$chat.history.draft,quote:chat.history.quote,send:send)
+                .frame(maxWidth:.infinity,alignment:.topLeading)
+                .overlay(alignment:.topLeading){
+                    if chat.history.draft.isEmpty{
+                        Text("问 Codex，或输入任务…").font(.system(size:15)).foregroundStyle(.tertiary)
+                            .padding(.top,1).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
                 .onChange(of:chat.history.draft){_,_ in chat.later()}
-                .onChange(of:chat.history.quote){_,s in if !s.isEmpty{focus=true}}
             HStack(spacing:8){
                 Menu{
                     Button("附上当前页图片"){chat.attach(p)}
@@ -107,7 +110,7 @@ struct Composer:View{
                     Image(systemName:chat.busy ? "stop.fill":"arrow.up").font(.system(size:14,weight:.bold))
                         .frame(width:31,height:31).foregroundStyle(surface).background(Color.primary.opacity(!chat.busy && empty ? 0.25:1),in:Circle())
                 }.buttonStyle(.plain).keyboardShortcut(.return,modifiers:.command)
-                 .disabled(!chat.busy && empty).help(chat.busy ? "停止任务":"发送 ⌘↩︎")
+                 .disabled(!chat.busy && empty).help(chat.busy ? "停止任务":"Enter 或 ⌘Enter 发送，Shift + Enter 换行")
             }
         }.padding(14).background(surface,in:RoundedRectangle(cornerRadius:19))
         .overlay(RoundedRectangle(cornerRadius:19).stroke(Color.primary.opacity(0.16)))

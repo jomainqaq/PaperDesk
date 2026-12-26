@@ -24,6 +24,65 @@ final class FixtureTranslation:URLProtocol {
         let end=Date().addingTimeInterval(seconds)
         while Date()<end {_ = RunLoop.main.run(mode:.default,before:Date().addingTimeInterval(0.02))}
     }
+    @MainActor static func checkComposer(_ window:NSWindow,_ chat:Conversation){
+        func locate(_ view:NSView)->DraftTextView?{
+            if let input=view as? DraftTextView{return input}
+            for child in view.subviews{if let input=locate(child){return input}}
+            return nil
+        }
+        guard let editor=locate(window.contentView!),let scroll=editor.enclosingScrollView else{
+            preconditionFailure("Missing chat input")
+        }
+        precondition(window.makeFirstResponder(editor))
+        let previous=chat.history.messages.count
+        let height=scroll.bounds.height
+        func enter(_ flags:NSEvent.ModifierFlags=[],key:UInt16=36,repeated:Bool=false){
+            let value=key==76 ? "\u{3}":"\r"
+            let event=NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:flags,timestamp:ProcessInfo.processInfo.systemUptime,
+                                      windowNumber:window.windowNumber,context:nil,characters:value,charactersIgnoringModifiers:value,
+                                      isARepeat:repeated,keyCode:key)!
+            editor.keyDown(with:event)
+            pump(0.07)
+        }
+        func expect(_ text:String){
+            precondition(editor.string==text && chat.history.draft==text)
+            precondition(!chat.busy && chat.history.messages.count==previous)
+        }
+        chat.history.draft="第一段📚末尾";pump(0.15)
+        let cut=("第一段📚" as NSString).length
+        editor.setSelectedRange(NSRange(location:cut,length:0))
+        enter(.shift)
+        expect("第一段📚\n末尾")
+        precondition(editor.selectedRange().location==cut+1)
+        enter([.shift,.numericPad],key:76)
+        expect("第一段📚\n\n末尾")
+        editor.setSelectedRange(NSRange(location:cut+2,length:2))
+        enter(.shift)
+        expect("第一段📚\n\n\n")
+        precondition(scroll.bounds.height>height)
+        chat.history.draft=String(repeating:"这是一行测试文本\n",count:12)
+        pump(0.2)
+        precondition(scroll.bounds.height<=180 && editor.bounds.height>scroll.bounds.height)
+        chat.history.draft="";pump(0.15)
+        editor.setMarkedText("zhong",selectedRange:NSRange(location:5,length:0),replacementRange:NSRange(location:NSNotFound,length:0))
+        precondition(editor.hasMarkedText())
+        enter()
+        precondition(!chat.busy && chat.history.messages.count==previous)
+        editor.unmarkText()
+        chat.history.draft="第一行";pump(0.15)
+        enter(.shift)
+        editor.insertText("第二行",replacementRange:editor.selectedRange())
+        enter(repeated:true)
+        expect("第一行\n第二行")
+        enter()
+        let end=Date().addingTimeInterval(10)
+        while chat.busy && Date()<end{pump(0.05)}
+        pump(0.15)
+        precondition(chat.history.messages.count==previous+1 && chat.history.messages.last?.kind=="user")
+        precondition(chat.history.messages.last?.text=="第一行\n第二行")
+        precondition(chat.history.draft.isEmpty && editor.string.isEmpty)
+        print("PASS · Shift+Enter, keypad, selection, emoji, multiline resize, marked text and single submission")
+    }
     @MainActor static func main() throws {
         guard ProcessInfo.processInfo.environment["PAPERDESK_TEST_HOME"] != nil else{exit(2)}
         let gui=CommandLine.arguments.contains("--ui")
@@ -156,6 +215,10 @@ final class FixtureTranslation:URLProtocol {
         try fm.removeItem(at:path)
         print("PASS · strict URI, invalid ticket cleanup, symlink rejection and underline preservation")
         snapshot("Reader")
+        if let window{
+            lib.open(c);pump()
+            checkComposer(window,lib.session)
+        }
         print("PASS · native PDF, index, marks, untouched original, tab restore, citations, handoff")
         lib.quit()
         window?.orderOut(nil)
